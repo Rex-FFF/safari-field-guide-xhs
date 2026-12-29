@@ -1,0 +1,33 @@
+{
+  "appName": "非洲Safari图鉴",
+  "appNameLength": 10,
+  "slogan": "非洲150物种双语图鉴打卡",
+  "sloganLength": 13,
+  "version": "1.0.0",
+  "authorizations": [],
+  "notes": "authorizations 为空表示不需要额外敏感权限（纯离线浏览、本地 Storage/文件系统打卡与用户手势触发发笔记/存相册）。请在创服平台按实际类目表选择 1 个最贴合类目（如旅游/科普/工具）。",
+  "package": {
+    "file": "safari-field-guide-xhs.zip",
+    "sizeBytes": 5841836,
+    "sizeMiB": 5.57,
+    "unzippedBytes": 6089546,
+    "fileCount": 613,
+    "md5": "83406737b034bf2f1e4c10a5bed336db"
+  },
+  "icon": {
+    "file": "icon_512x512.jpg",
+    "format": "JPEG",
+    "width": 512,
+    "height": 512,
+    "ratio": "1:1",
+    "sizeBytes": 51250
+  },
+  "cover": {
+    "file": "cover_900x1200.jpg",
+    "format": "JPEG",
+    "width": 900,
+    "height": 1200,
+    "ratio": "3:4",
+    "sizeBytes": 180314
+  }
+}

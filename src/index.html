@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+  />
+  <title>Safari 博物志 · 非洲野生动物离线图鉴</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      min-height: 100%;
+      background-color: #F7F4ED;
+      color: #1F2421;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+    }
+    html { touch-action: manipulation; }
+    .app-shell {
+      min-height: 100vh;
+      min-height: var(--app-height, 100vh);
+      padding-top: 0;
+      padding-top: var(--xhs-safe-top, var(--safe-area-inset-top, env(safe-area-inset-top, 0px)));
+      padding-bottom: 72px;
+      background-color: #F7F4ED;
+    }
+    .page-header {
+      padding: 12px 14px 8px;
+    }
+    .brand-kicker {
+      display: block;
+      font-size: 11px;
+      color: #5A635D;
+      letter-spacing: 0.6px;
+    }
+    .page-title {
+      font-family: "Songti SC", "STSong", "Noto Serif SC", Georgia, serif;
+      font-size: 24px;
+      font-weight: 800;
+      color: #1F2421;
+      line-height: 1.2;
+      margin-top: 2px;
+    }
+    .page-sub {
+      font-size: 12px;
+      color: #6B675E;
+      margin-top: 3px;
+    }
+    .species-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      padding: 0 14px;
+    }
+    .species-card {
+      width: 48.4%;
+      width: calc(50% - 6px);
+      margin-bottom: 12px;
+      background-color: #FFFFFF;
+      border: 1px solid rgba(31, 36, 33, 0.08);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 2px 10px rgba(31, 36, 33, 0.04);
+    }
+    .ratio-16x9 {
+      position: relative;
+      width: 100%;
+      height: 0;
+      padding-top: 56.25%;
+      overflow: hidden;
+      background-color: #EAE4D5;
+    }
+    .ratio-16x9 img {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .card-body { padding: 9px 10px 10px; }
+    .card-zh {
+      display: block;
+      font-size: 14px;
+      font-weight: 700;
+      color: #1F2421;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .card-sub {
+      display: block;
+      margin-top: 2px;
+      font-size: 11px;
+      color: #5A635D;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .startup-status {
+      padding: 6px 14px 10px;
+      font-size: 12px;
+      color: #6B675E;
+      text-align: center;
+    }
+    .tab-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 60;
+      display: flex;
+      background-color: #FFFFFF;
+      border-top: 1px solid rgba(31, 36, 33, 0.08);
+      padding-top: 6px;
+      padding-bottom: 6px;
+      padding-bottom: calc(6px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
+    }
+    .tab-btn {
+      flex: 1;
+      border: 0;
+      background: transparent;
+      color: #8A928C;
+      font-size: 11px;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 0;
+    }
+    .tab-btn.active { color: #3D5A45; }
+    [hidden] { display: none !important; }
+  </style>
+  <link rel="stylesheet" href="./critical/app.css" />
+</head>
+<body>
+  <div id="app-root" class="app-shell">
+    <!-- 视图一：图鉴首页（静态首屏直出，JS 延迟/禁用也可辨识真实内容） -->
+    <main id="view-catalog" class="view-panel">
+      <header class="page-header catalog-header">
+        <span class="brand-kicker">Safari 博物志</span>
+        <h1 class="page-title">动物图鉴</h1>
+        <p class="page-sub">150 种非洲野生动物 · 斯语/英语双语发音 · 游猎集邮打卡</p>
+      </header>
+
+      <div class="catalog-controls">
+        <div class="top-filter-row">
+          <div class="search-box">
+            <span class="search-icon" aria-hidden="true">⌕</span>
+            <input
+              id="catalog-search"
+              class="search-input"
+              type="search"
+              placeholder="搜中文 / 英文 / 斯语 / 学名"
+              aria-label="搜索动物"
+              autocomplete="off"
+            />
+            <button id="catalog-search-clear" class="search-clear" type="button" aria-label="清除搜索" hidden>✕</button>
+          </div>
+          <button id="park-trigger" class="park-trigger touchable" type="button">
+            <span id="park-trigger-text" class="park-trigger-txt">按保护区 ▾</span>
+          </button>
+        </div>
+
+        <div id="collection-pills" class="pill-scroll" role="tablist" aria-label="经典合集筛选">
+          <button class="filter-pill active touchable" type="button" data-collection="all">全部 (150)</button>
+          <button class="filter-pill touchable" type="button" data-collection="big_five">非洲五霸</button>
+          <button class="filter-pill touchable" type="button" data-collection="little_five">小五霸</button>
+          <button class="filter-pill touchable" type="button" data-collection="ugly_five">非洲五丑</button>
+          <button class="filter-pill touchable" type="button" data-collection="shy_five">非洲五羞</button>
+          <button class="filter-pill touchable" type="button" data-collection="samburu_five">桑布鲁五兽</button>
+        </div>
+
+        <div id="taxonomy-tabs" class="taxonomy-row" role="tablist" aria-label="生物类群筛选">
+          <button class="tax-tab active touchable" type="button" data-taxonomy="all">全部类群</button>
+          <button class="tax-tab touchable" type="button" data-taxonomy="mammal">哺乳动物</button>
+          <button class="tax-tab touchable" type="button" data-taxonomy="bird">草原鸟类</button>
+          <button class="tax-tab touchable" type="button" data-taxonomy="reptile_invertebrate">爬行与昆虫</button>
+        </div>
+
+        <div id="active-park-bar" class="active-park-bar" hidden>
+          <span id="active-park-text" class="ap-text"></span>
+          <button id="active-park-reset" class="ap-reset touchable" type="button">重置 ✕</button>
+        </div>
+      </div>
+
+      <p id="catalog-count-bar" class="catalog-count-bar" hidden></p>
+
+      <div id="catalog-grid" class="species-grid" aria-live="polite">
+        <article class="species-card touchable" data-species-id="african-lion">
+          <div class="ratio-16x9" style="background-color: #8A5A2B;">
+            <img src="./critical/thumbs/african-lion.webp" alt="非洲狮" />
+            <span class="card-iucn" style="background-color: #F9E814; color: #1F2421;">VU</span>
+          </div>
+          <div class="card-body">
+            <span class="card-zh">非洲狮</span>
+            <span class="card-sub">Simba · African Lion</span>
+          </div>
+        </article>
+        <article class="species-card touchable" data-species-id="african-savanna-elephant">
+          <div class="ratio-16x9" style="background-color: #5C625B;">
+            <img src="./critical/thumbs/african-savanna-elephant.webp" alt="非洲草原象" />
+            <span class="card-iucn" style="background-color: #FC7F3F; color: #FFFFFF;">EN</span>
+          </div>
+          <div class="card-body">
+            <span class="card-zh">非洲草原象</span>
+            <span class="card-sub">Tembo · African Savanna Elephant</span>
+          </div>
+        </article>
+        <article class="species-card touchable" data-species-id="cheetah">
+          <div class="ratio-16x9" style="background-color: #B58428;">
+            <img src="./critical/thumbs/cheetah.webp" alt="猎豹" />
+            <span class="card-iucn" style="background-color: #F9E814; color: #1F2421;">VU</span>
+          </div>
+          <div class="card-body">
+            <span class="card-zh">猎豹</span>
+            <span class="card-sub">Duma · Cheetah</span>
+          </div>
+        </article>
+        <article class="species-card touchable" data-species-id="lilac-breasted-roller">
+          <div class="ratio-16x9" style="background-color: #4D6B75;">
+            <img src="./critical/thumbs/lilac-breasted-roller.webp" alt="紫胸佛法僧" />
+            <span class="card-iucn" style="background-color: #60C659; color: #FFFFFF;">LC</span>
+          </div>
+          <div class="card-body">
+            <span class="card-zh">紫胸佛法僧</span>
+            <span class="card-sub">Kiole · Lilac-breasted Roller</span>
+          </div>
+        </article>
+      </div>
+
+      <div id="catalog-empty" class="empty-box" hidden>
+        <p class="empty-title">未找到匹配的动物</p>
+        <p class="empty-sub">试试输入“Simba”、“长颈鹿”或重置保护区筛选</p>
+      </div>
+
+      <div id="catalog-more-wrap" class="load-more-wrap" hidden>
+        <button id="catalog-load-more" class="load-more-btn touchable" type="button">加载更多物种</button>
+      </div>
+
+      <p id="startup-status" class="startup-status" role="status">正在载入完整 150 物种图鉴… 若长时间未就绪，请退出后重新打开。</p>
+      <div class="retry-wrap">
+        <button id="retry-boot" class="btn-secondary touchable" type="button" hidden>重试加载</button>
+      </div>
+    </main>
+
+    <!-- 视图二：打卡记录（集邮画册 + 时间线） -->
+    <section id="view-checkin" class="view-panel" hidden></section>
+
+    <!-- 视图三：物种详情覆盖页（方案 A：博物馆装裱画框卡） -->
+    <section id="view-detail" class="detail-overlay" hidden></section>
+
+    <!-- 底部双页签导航 -->
+    <nav id="bottom-tab-bar" class="tab-bar" aria-label="主导航">
+      <button id="nav-tab-catalog" class="tab-btn active touchable" type="button" data-nav="catalog">
+        <svg class="tab-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+          <path d="M9 7h7M9 11h5"></path>
+        </svg>
+        <span class="tab-lbl">图鉴</span>
+      </button>
+      <button id="nav-tab-checkin" class="tab-btn touchable" type="button" data-nav="checkin">
+        <svg class="tab-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="4" y="4" width="16" height="16" rx="2.5"></rect>
+          <circle cx="12" cy="11" r="3.2"></circle>
+          <path d="M8 17h8"></path>
+        </svg>
+        <span class="tab-lbl">打卡记录</span>
+      </button>
+    </nav>
+  </div>
+
+  <div id="modal-root"></div>
+  <div id="toast-root" class="toast-root" role="status" aria-live="polite"></div>
+
+  <script defer src="./critical/data.js"></script>
+  <script defer src="./critical/app.js"></script>
+</body>
+</html>
